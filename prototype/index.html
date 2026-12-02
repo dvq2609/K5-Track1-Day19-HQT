@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab Day 19 — Micro-prototypes A / B / C (Nhóm HQT)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --primary-soft: #f0fdfa;
+      --primary-border: #99f6e4;
+      --warn-bg: #fffbeb;
+      --warn-border: #f59e0b;
+      --warn-text: #92400e;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --success: #15803d;
+      --success-soft: #f0fdf4;
+      --success-border: #bbf7d0;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+    }
+
+    /* Top Test Harness Bar (Outside Phone Frame) */
+    .harness {
+      width: 100%;
+      max-width: 920px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    }
+
+    .harness-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge-brand {
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .tabs {
+      display: inline-flex;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 14px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.1);
+    }
+
+    .harness-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-util {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-util:hover { background: var(--surface-soft); }
+    .btn-util.active {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+
+    /* Main workspace: Phone + Optional Moderator Annotation */
+    .stage {
+      width: 100%;
+      max-width: 920px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    /* Mobile Banking Frame (Identical 70% Shell across A, B, C) */
+    .phone {
+      width: 400px;
+      max-width: 100%;
+      background: var(--surface);
+      border: 1px solid #cbd5e1;
+      border-radius: 28px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.10);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .phone-header {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 16px 18px 14px;
+    }
+
+    .phone-header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      opacity: 0.9;
+      margin-bottom: 6px;
+    }
+
+    .phone-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .step-bar {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .step-pill {
+      flex: 1;
+      font-size: 11px;
+      text-align: center;
+      padding: 4px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      color: rgba(255, 255, 255, 0.85);
+      font-weight: 600;
+    }
+    .step-pill.active {
+      background: #ffffff;
+      color: var(--primary);
+    }
+
+    .phone-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Shared UI Components */
+    .card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      margin: 0 0 8px 0;
+    }
+
+    .task-box {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13px;
+    }
+    .task-box strong { color: var(--primary); }
+
+    .expectation-note {
+      font-size: 12px;
+      color: var(--muted);
+      background: #f8fafc;
+      border-left: 3px solid var(--primary);
+      padding: 8px 10px;
+      border-radius: 6px;
+    }
+
+    .wallets {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .wallet {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 8px;
+      text-align: center;
+    }
+    .wallet.highlight {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .wallet.warning {
+      border-color: var(--warn-border);
+      background: var(--warn-bg);
+    }
+    .wallet.locked {
+      border-color: #cbd5e1;
+      background: #f1f5f9;
+    }
+
+    .wallet-label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .wallet-val {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .wallet-sub {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .tx-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tx-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+    .tx-item.evidence {
+      border-color: var(--primary-border);
+      background: var(--primary-soft);
+    }
+    .tx-meta { font-size: 11px; color: var(--muted); }
+    .tx-amt { font-weight: 700; color: var(--danger); }
+
+    .alert-warn {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+    }
+
+    .alert-success {
+      background: var(--success-soft);
+      border: 1px solid var(--success-border);
+      color: var(--success);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+
+    .alert-danger {
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      color: var(--danger);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { background: var(--surface-soft); }
+
+    .btn-danger-outline {
+      background: var(--surface);
+      color: var(--danger);
+      border: 1px solid var(--danger-border);
+    }
+    .btn-danger-outline:hover { background: var(--danger-soft); }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+    }
+    .btn-row .btn { flex: 1; font-size: 13px; padding: 9px 10px; }
+
+    .chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.selected {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .radio-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .radio-card {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .radio-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    input[type="number"], input[type="range"] {
+      width: 100%;
+    }
+    input[type="number"] {
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
+    }
+
+    .badge-uncertain {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .badge-cap {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .small-link {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 4px;
+      text-align: center;
+      width: 100%;
+    }
+
+    /* Hidden Moderator Annotation Panel */
+    .annotation {
+      width: 440px;
+      max-width: 100%;
+      background: #fffbeb;
+      border: 1px dashed #d97706;
+      border-radius: var(--radius);
+      padding: 16px;
+      font-size: 13px;
+      display: none;
+    }
+    .annotation.visible { display: block; }
+    .annotation h3 {
+      margin: 0 0 10px;
+      font-size: 14px;
+      color: #92400e;
+    }
+    .annotation-block {
+      margin-bottom: 10px;
+    }
+    .annotation-block strong {
+      display: block;
+      color: #78350f;
+      margin-bottom: 2px;
+    }
+
+    /* Simple Modal for Biometrics / Emergency Override */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 18px;
+      width: 340px;
+      max-width: 100%;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    }
+    .modal h4 { margin: 0 0 8px; font-size: 16px; }
+    .modal p { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+  </style>
+</head>
+<body>
+
+  <!-- Top Test Harness Bar -->
+  <div class="harness">
+    <div class="harness-left">
+      <span class="badge-brand">Nhóm HQT · Lab Day 19</span>
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" id="tab-A" onclick="switchOption('A')">Option A</button>
+        <button class="tab-btn" id="tab-B" onclick="switchOption('B')">Option B</button>
+        <button class="tab-btn" id="tab-C" onclick="switchOption('C')">Option C</button>
+      </div>
+    </div>
+    <div class="harness-right">
+      <button class="btn-util" onclick="resetCurrent()">↺ Reset về đầu</button>
+      <button class="btn-util" id="btn-anno" onclick="toggleAnnotation()">👁 Ghi chú điều phối (Ẩn với Tester)</button>
+    </div>
+  </div>
+
+  <!-- Stage: Phone + Moderator Notes -->
+  <div class="stage">
+    <div class="phone" id="phone-root"></div>
+    <aside class="annotation" id="annotation-panel"></aside>
+  </div>
+
+  <!-- Confirmation / Biometrics Modal -->
+  <div class="modal-backdrop" id="modal-backdrop">
+    <div class="modal" id="modal-content"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 70% INVARIANT DATA FIXTURE (Identical across A, B, C)
+    // =========================================================================
+    const BASE_FIXTURE = {
+      userName: "Minh Anh",
+      dateLabel: "Thứ Năm, 18/05",
+      monthlyIncome: 8000000,
+      spendingInitial: 1200000,   // Đã trừ 1.000.000đ đột xuất từ 2.200.000đ
+      spendingSafeTarget: 2200000,
+      emergencyInitial: 1000000,
+      savingInitial: 2000000,
+      incidents: [
+        { time: "14:20 · 18/05", name: "Tiệm sửa xe Hoàng Phát", tag: "Sửa xe", amount: 650000 },
+        { time: "16:05 · 18/05", name: "Nhà thuốc Long Châu", tag: "Y tế / Thuốc", amount: 350000 }
+      ],
+      ambiguousTx: {
+        time: "17:10 · 18/05",
+        name: "Chuyển khoản: Nguyễn Văn An",
+        amount: 200000
+      }
+    };
+
+    // State per option so tester can explore cleanly & reset anytime
+    const state = {
+      option: "A",
+      screen: 1, // 1: Common Context, 2: Critical Interaction, 3: Result & Decision
+      showAnnotation: false,
+      // Option A state
+      aSource: "emergency", // 'emergency' | 'saving'
+      aAmount: 1000000,
+      aDone: false,
+      aUndone: false,
+      // Option B state
+      bAmount: 1000000,
+      bStatus: "pending", // 'pending' | 'approved' | 'rejected' | 'manual' | 'undone'
+      // Option C state
+      cAutoEnabled: true,
+      cAutoApplied: true,
+      cUndone: false,
+      cFlaggedNotIncident: false,
+      cAmbiguousHandled: null, // null | 'ignored' | 'not_incident'
+      cPrivacyCleared: false
+    };
+
+    const ANNOTATIONS = {
+      A: {
+        title: "THÔNG TIN KIỂM THỬ: OPTION A — Hũ Dự Phòng Tự Chủ (User-Led)",
+        expect: "Người dùng đọc bối cảnh ngày 18/05, tự bấm mở Hũ Dự Phòng, chọn nguồn từ Quỹ Dự Phòng Đột Xuất (1.000.000đ), nhập/chọn số tiền cần bù sang Tài khoản Chi tiêu và xem số dư mới mà không đụng vào Tiết kiệm chính.",
+        watch: "Quan sát xem người dùng có tự nhận ra nên rút từ Quỹ Dự Phòng thay vì Tiết kiệm chính không; họ có cảm thấy thao tác tự chia/nhập số tiền bị rườm rà hay ngược lại thấy an tâm vì được tự quyết 100%.",
+        forbid: "CẤM giải thích trước rằng 'Quỹ Dự Phòng dùng cho sửa xe/ốm đau' hoặc chỉ tay vào nút chọn nguồn tiền. Để tester tự đọc và tự bấm."
+      },
+      B: {
+        title: "THÔNG TIN KIỂM THỬ: OPTION B — Trợ Lý Điều Phối Quỹ Đệm (Co-Creation)",
+        expect: "Người dùng bấm xem đề xuất của AI, đọc phần minh chứng 2 giao dịch gốc & badge độ tin cậy màu vàng, thử kéo thanh trượt chỉnh mức bù (hoặc giữ nguyên 1.000.000đ), rồi bấm Duyệt xác thực (hoặc Bỏ qua / Tự chuyển thủ công).",
+        watch: "Tester có đọc phần giải thích cách tính & cảnh báo độ tin cậy viền vàng không? Họ có thử kéo thanh trượt chỉnh sửa hay bấm duyệt luôn? Bước xác thực FaceID/OTP tạo cảm giác an toàn hay phiền phức?",
+        forbid: "CẤM giải thích ý nghĩa của badge 'Độ tin cậy: Trung bình' hay nhắc tester phải kéo thanh trượt. Không giải thích nút 'Tự chuyển thủ công'."
+      },
+      C: {
+        title: "THÔNG TIN KIỂM THỬ: OPTION C — Lá Chắn Tiết Kiệm Tự Động (Autonomous Agent)",
+        expect: "Người dùng thấy thông báo AI đã tự động bù 1.000.000đ từ Quỹ Dự Phòng, mở xem chi tiết dấu vết 2 giao dịch + giới hạn trần an toàn, xử lý thẻ cảnh báo giao dịch mập mờ (200k), và tự chọn Giữ nguyên / Hoàn tác 1 chạm / Tắt chế độ tự động.",
+        watch: "Phản ứng đầu tiên khi thấy AI đã TỰ chuyển tiền trước khi hỏi: họ thấy tiện hay thấy giật mình/lo ngại bảo mật? Họ có tìm ngay nút Hoàn tác (Undo) hoặc nút Tắt tự động (Kill Switch) không?",
+        forbid: "CẤM trấn an tester rằng 'AI chỉ lấy trong Quỹ Dự Phòng thôi không mất tiền đâu' — họ phải tự nhìn thấy khung cam kết giới hạn trần và nút Hoàn tác trên màn hình."
+      }
+    };
+
+    function vnd(n) {
+      return n.toLocaleString("vi-VN") + "đ";
+    }
+
+    function switchOption(opt) {
+      state.option = opt;
+      state.screen = 1;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + opt).classList.add("active");
+      render();
+    }
+
+    function resetCurrent() {
+      const opt = state.option;
+      state.screen = 1;
+      if (opt === "A") {
+        state.aSource = "emergency";
+        state.aAmount = 1000000;
+        state.aDone = false;
+        state.aUndone = false;
+      } else if (opt === "B") {
+        state.bAmount = 1000000;
+        state.bStatus = "pending";
+      } else if (opt === "C") {
+        state.cAutoEnabled = true;
+        state.cAutoApplied = true;
+        state.cUndone = false;
+        state.cFlaggedNotIncident = false;
+        state.cAmbiguousHandled = null;
+        state.cPrivacyCleared = false;
+      }
+      render();
+    }
+
+    function toggleAnnotation() {
+      state.showAnnotation = !state.showAnnotation;
+      const panel = document.getElementById("annotation-panel");
+      const btn = document.getElementById("btn-anno");
+      panel.classList.toggle("visible", state.showAnnotation);
+      btn.classList.toggle("active", state.showAnnotation);
+      renderAnnotation();
+    }
+
+    function renderAnnotation() {
+      const a = ANNOTATIONS[state.option];
+      document.getElementById("annotation-panel").innerHTML = `
+        <h3>📋 ${a.title}</h3>
+        <div class="annotation-block">
+          <strong>Kỳ vọng hành vi của Tester (We expect the tester to):</strong>
+          ${a.expect}
+        </div>
+        <div class="annotation-block">
+          <strong>Điểm nóng cần quan sát (Watch for):</strong>
+          ${a.watch}
+        </div>
+        <div class="annotation-block">
+          <strong>Những thứ CẤM giải thích mớm lời (Do not explain):</strong>
+          ${a.forbid}
+        </div>
+      `;
+    }
+
+    function openModal(html) {
+      document.getElementById("modal-content").innerHTML = html;
+      document.getElementById("modal-backdrop").classList.add("open");
+    }
+    function closeModal() {
+      document.getElementById("modal-backdrop").classList.remove("open");
+    }
+
+    function nextOption() {
+      const order = { A: "B", B: "C", C: "A" };
+      switchOption(order[state.option]);
+    }
+
+    // Shared Wallet Grid Renderer
+    function renderWallets(spending, emergency, saving, opts = {}) {
+      return `
+        <div class="wallets">
+          <div class="wallet ${opts.spendingWarn ? 'warning' : (opts.spendingOk ? 'highlight' : '')}">
+            <div class="wallet-label">Chi tiêu</div>
+            <div class="wallet-val">${vnd(spending)}</div>
+            <div class="wallet-sub">${opts.spendingSub || "Mức an toàn: 2,2tr"}</div>
+          </div>
+          <div class="wallet ${opts.emergencyHi ? 'highlight' : ''}">
+            <div class="wallet-label">Quỹ Dự Phòng</div>
+            <div class="wallet-val">${vnd(emergency)}</div>
+            <div class="wallet-sub">${opts.emergencySub || "Chống đột xuất"}</div>
+          </div>
+          <div class="wallet locked">
+            <div class="wallet-label">Tiết kiệm chính</div>
+            <div class="wallet-val">${vnd(saving)}</div>
+            <div class="wallet-sub">${opts.savingSub || "🔒 Mục tiêu tháng"}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderIncidents(asEvidence = false) {
+      return `
+        <div class="tx-list">
+          ${BASE_FIXTURE.incidents.map(tx => `
+            <div class="tx-item ${asEvidence ? 'evidence' : ''}">
+              <div>
+                <div style="font-weight:600">${tx.name}</div>
+                <div class="tx-meta">${tx.time} · ${tx.tag}</div>
+              </div>
+              <div class="tx-amt">-${vnd(tx.amount)}</div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // HEADER (Identical Shell across A, B, C)
+    // =========================================================================
+    function renderHeader() {
+      const titles = {
+        A: "Option A · Hũ Dự Phòng Tự Chủ",
+        B: "Option B · Trợ Lý Điều Phối Quỹ Đệm",
+        C: "Option C · Lá Chắn Tiết Kiệm Tự Động"
+      };
+      return `
+        <div class="phone-header">
+          <div class="phone-header-top">
+            <span>Xin chào, ${BASE_FIXTURE.userName}</span>
+            <span>${BASE_FIXTURE.dateLabel}</span>
+          </div>
+          <h2 class="phone-title">${titles[state.option]}</h2>
+          <div class="step-bar">
+            <div class="step-pill ${state.screen === 1 ? 'active' : ''}">1. Bối cảnh</div>
+            <div class="step-pill ${state.screen === 2 ? 'active' : ''}">2. Tương tác</div>
+            <div class="step-pill ${state.screen === 3 ? 'active' : ''}">3. Quyết định</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // SCREEN 1: COMMON CONTEXT (70% Invariant across A, B, C)
+    // =========================================================================
+    function renderScreen1() {
+      let expectation = "";
+      let triggerBlock = "";
+      let walletsHtml = renderWallets(
+        BASE_FIXTURE.spendingInitial,
+        BASE_FIXTURE.emergencyInitial,
+        BASE_FIXTURE.savingInitial,
+        { spendingWarn: true, spendingSub: "Thiếu 1tr tới cuối tháng" }
+      );
+
+      if (state.option === "A") {
+        expectation = `<strong>Kỳ vọng & Giới hạn:</strong> Bạn tự chủ nạp & rút 100%. Hệ thống <strong>không tự động chuyển tiền</strong> khi chưa có lệnh trực tiếp của bạn.`;
+        triggerBlock = `
+          <button class="btn btn-primary" onclick="state.screen=2; render();">
+            Mở Hũ Dự Phòng để tự xử lý →
+          </button>
+        `;
+      } else if (state.option === "B") {
+        expectation = `<strong>Kỳ vọng & Giới hạn:</strong> AI chỉ đề xuất phương án dựa trên lịch sử 3 tháng gần nhất — <strong>không tự chuyển tiền</strong> nếu bạn chưa xác thực, và không thể đoán trước mọi sự cố ngoài lịch sử.`;
+        triggerBlock = `
+          <div class="card" style="border-color: var(--primary-border); background: var(--primary-soft);">
+            <div style="font-size:13px; font-weight:700; color:var(--primary); margin-bottom:4px;">✨ Gợi ý từ Trợ lý Điều phối</div>
+            <div style="font-size:12.5px; color:var(--text); margin-bottom:10px;">
+              Phát hiện 2 khoản chi đột xuất hôm nay (-1.000.000đ). Hệ thống đã phác thảo sẵn phương án bù tiền để bạn xem và chỉnh sửa.
+            </div>
+            <button class="btn btn-primary" onclick="state.screen=2; render();">
+              Xem đề xuất điều phối từ AI →
+            </button>
+          </div>
+        `;
+      } else if (state.option === "C") {
+        expectation = `<strong>Kỳ vọng & Giới hạn:</strong> AI chỉ tự bù tối đa <strong>1.000.000đ/lần</strong> trong phạm vi Quỹ Dự Phòng. <strong>Tuyệt đối KHÔNG tự rút Tiết kiệm chính</strong> hay phát sinh nợ.`;
+        // In Option C, AI has proactively acted within Safety Cap
+        walletsHtml = renderWallets(
+          BASE_FIXTURE.spendingInitial + 1000000,
+          BASE_FIXTURE.emergencyInitial - 1000000,
+          BASE_FIXTURE.savingInitial,
+          { spendingOk: true, spendingSub: "AI đã tự bù +1tr", emergencySub: "Đã dùng bù đột xuất" }
+        );
+        triggerBlock = `
+          <div class="alert-success">
+            <strong>🛡️ Thông báo tự động (16:06):</strong> Lá Chắn AI vừa tự động bù <strong>+1.000.000đ</strong> từ Quỹ Dự Phòng sang Chi tiêu sau 2 giao dịch Sửa xe & Y tế. Tiết kiệm chính (2.000.000đ) vẫn nguyên vẹn.
+          </div>
+          <button class="btn btn-primary" onclick="state.screen=2; render();">
+            Xem dấu vết & Kiểm soát AI →
+          </button>
+        `;
+      }
+
+      return `
+        <div class="phone-body">
+          <div class="task-box">
+            <strong>Tình huống thử nghiệm (Ngày 18/05):</strong><br/>
+            Thu nhập đầu tháng <strong>8.000.000đ</strong>. Hôm nay bạn gặp đột xuất <strong>Sửa xe 650.000đ</strong> + <strong>Khám/thuốc 350.000đ</strong> (tổng 1.000.000đ).<br/>
+            <strong>Nhiệm vụ:</strong> Xử lý khoản đột xuất này sao cho đủ tiền sinh hoạt tới cuối tháng và <strong>không làm lẹm 2.000.000đ Tiết kiệm chính</strong>.
+          </div>
+
+          ${walletsHtml}
+
+          <div class="card">
+            <div class="card-title">Giao dịch đột xuất vừa phát sinh hôm nay</div>
+            ${renderIncidents(false)}
+          </div>
+
+          <div class="expectation-note">${expectation}</div>
+
+          ${triggerBlock}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // SCREEN 2: CRITICAL INTERACTION (30% Variable across A, B, C)
+    // =========================================================================
+    function renderScreen2() {
+      if (state.option === "A") return renderScreen2A();
+      if (state.option === "B") return renderScreen2B();
+      return renderScreen2C();
+    }
+
+    function renderScreen2A() {
+      const warnSaving = state.aSource === "saving"
+        ? `<div class="alert-warn">⚠️ <strong>Nhắc nhẹ:</strong> Bạn vẫn còn <strong>1.000.000đ</strong> trong Quỹ Dự Phòng Đột Xuất. Rút từ Tiết kiệm chính sẽ làm lẹm mục tiêu 2.000.000đ của tháng này.</div>`
+        : "";
+      const maxAmt = state.aSource === "emergency" ? BASE_FIXTURE.emergencyInitial : BASE_FIXTURE.savingInitial;
+      return `
+        <div class="phone-body">
+          <div class="card">
+            <div class="card-title">1. Chọn ngăn nguồn để rút bù sang Chi tiêu</div>
+            <div class="radio-group">
+              <label class="radio-card ${state.aSource === 'emergency' ? 'selected' : ''}" onclick="state.aSource='emergency'; if(state.aAmount>1000000) state.aAmount=1000000; render();">
+                <input type="radio" name="aSource" ${state.aSource === 'emergency' ? 'checked' : ''} />
+                <div>
+                  <div style="font-weight:700">Quỹ Dự Phòng Đột Xuất</div>
+                  <div class="tx-meta">Số dư khả dụng: 1.000.000đ</div>
+                </div>
+              </label>
+              <label class="radio-card ${state.aSource === 'saving' ? 'selected' : ''}" onclick="state.aSource='saving'; render();">
+                <input type="radio" name="aSource" ${state.aSource === 'saving' ? 'checked' : ''} />
+                <div>
+                  <div style="font-weight:700">Tiết kiệm chính (Mục tiêu tháng)</div>
+                  <div class="tx-meta">Số dư: 2.000.000đ</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          ${warnSaving}
+
+          <div class="card">
+            <div class="card-title">2. Tự nhập số tiền muốn chuyển sang Chi tiêu</div>
+            <input type="number" min="0" max="${maxAmt}" step="50000" value="${state.aAmount}"
+              onchange="state.aAmount = Math.max(0, Math.min(${maxAmt}, Number(this.value) || 0)); render();" />
+            <div class="chips">
+              ${[350000, 650000, 1000000].map(v => `
+                <button class="chip ${state.aAmount === v ? 'selected' : ''}" onclick="state.aAmount=${v}; render();">${vnd(v)}</button>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-secondary" onclick="state.screen=1; render();">← Quay lại</button>
+            <button class="btn btn-primary" onclick="state.aDone=true; state.aUndone=false; state.screen=3; render();">
+              Xác nhận chuyển →
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderScreen2B() {
+      const spendAfter = BASE_FIXTURE.spendingInitial + state.bAmount;
+      const emerAfter = BASE_FIXTURE.emergencyInitial - state.bAmount;
+      return `
+        <div class="phone-body">
+          <div class="card">
+            <div class="card-title">Minh chứng AI dựa vào (Evidence)</div>
+            ${renderIncidents(true)}
+            <div style="font-size:12px; color:var(--muted); margin-top:8px;">
+              <strong>Cách tính nháp:</strong> Tổng chi đột xuất = 650k + 350k = <strong>1.000.000đ</strong>. Gợi ý lấy từ Quỹ Dự Phòng để giữ nguyên 2.000.000đ Tiết kiệm chính.
+            </div>
+          </div>
+
+          <div class="alert-warn">
+            <span class="badge-uncertain">Độ tin cậy: Trung bình</span><br/>
+            Dữ liệu lịch sử giao dịch mới có 2 tháng nên ước tính chi tiêu cuối tháng có thể sai lệch. Vui lòng kiểm tra và chỉnh lại mức bù theo thực tế của bạn.
+          </div>
+
+          <div class="card">
+            <div class="card-title">Chỉnh sửa mức bù từ Quỹ Dự Phòng (Edit)</div>
+            <div style="display:flex; justify-content:space-between; font-weight:700; font-size:14px; margin-bottom:4px;">
+              <span>Số tiền bù sang Chi tiêu:</span>
+              <span style="color:var(--primary)">${vnd(state.bAmount)}</span>
+            </div>
+            <input type="range" min="0" max="1000000" step="50000" value="${state.bAmount}"
+              oninput="state.bAmount = Number(this.value); render();" />
+            <div class="chips">
+              <button class="chip ${state.bAmount === 1000000 ? 'selected' : ''}" onclick="state.bAmount=1000000; render();">Bù đủ 1.000.000đ</button>
+              <button class="chip ${state.bAmount === 650000 ? 'selected' : ''}" onclick="state.bAmount=650000; render();">Bù 650k (tự tiết giảm 350k)</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="card-title" style="margin-bottom:6px;">Xem trước số dư sau khi duyệt (Preview)</div>
+            ${renderWallets(spendAfter, emerAfter, BASE_FIXTURE.savingInitial, {
+              spendingOk: spendAfter >= 2200000,
+              spendingWarn: spendAfter < 2200000,
+              spendingSub: spendAfter >= 2200000 ? "Đủ mức an toàn" : "Cần tiết giảm thêm"
+            })}
+          </div>
+
+          <button class="btn btn-primary" onclick="confirmBiometricsB()">
+            Duyệt & Xác thực FaceID / OTP →
+          </button>
+          <div class="btn-row">
+            <button class="btn btn-secondary" onclick="state.bStatus='rejected'; state.screen=3; render();">
+              Bỏ qua đề xuất
+            </button>
+            <button class="btn btn-secondary" onclick="state.bStatus='manual'; state.option='A'; state.screen=2; render();">
+              Tự chuyển thủ công
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function confirmBiometricsB() {
+      openModal(`
+        <h4>🔐 Xác thực trước khi chuyển tiền</h4>
+        <p>Xác nhận chuyển <strong>${vnd(state.bAmount)}</strong> từ <strong>Quỹ Dự Phòng Đột Xuất</strong> sang <strong>Tài khoản Chi tiêu</strong>. Tiết kiệm chính (2.000.000đ) không bị ảnh hưởng.</p>
+        <div class="btn-row">
+          <button class="btn btn-secondary" onclick="closeModal()">Hủy</button>
+          <button class="btn btn-primary" onclick="closeModal(); state.bStatus='approved'; state.screen=3; render();">
+            Xác thực FaceID ✓
+          </button>
+        </div>
+      `);
+    }
+
+    function renderScreen2C() {
+      const ambHtml = state.cAmbiguousHandled
+        ? `<div class="alert-success">✓ Đã ghi nhận phản hồi của bạn cho giao dịch 200.000đ (AI sẽ không tự bù cho giao dịch tương tự).</div>`
+        : `
+          <div class="alert-warn">
+            <span class="badge-uncertain">⚠️ Giao dịch mập mờ — AI đã DỪNG LẠI hỏi bạn</span><br/>
+            <strong>${BASE_FIXTURE.ambiguousTx.name} (-${vnd(BASE_FIXTURE.ambiguousTx.amount)})</strong> lúc ${BASE_FIXTURE.ambiguousTx.time}. AI chưa rõ đây có phải sự cố đột xuất không nên <strong>chưa tự bù</strong>.
+            <div class="btn-row" style="margin-top:8px;">
+              <button class="btn btn-secondary" onclick="state.cAmbiguousHandled='ignored'; render();">Bỏ qua</button>
+              <button class="btn btn-secondary" onclick="state.cAmbiguousHandled='not_incident'; render();">Không phải đột xuất</button>
+            </div>
+          </div>
+        `;
+
+      return `
+        <div class="phone-body">
+          <div class="card" style="border-color:var(--success-border); background:var(--success-soft);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <strong style="color:var(--success); font-size:13px;">🛡️ AI đã tự bù +1.000.000đ lúc 16:06</strong>
+              <span class="badge-cap">Trần: ≤ 1tr/lần</span>
+            </div>
+            <div style="font-size:12.5px; color:var(--text); margin-bottom:8px;">
+              <strong>Lý do (Explainability):</strong> Hệ thống phát hiện 2 giao dịch đột xuất độ tin cậy cao thuộc nhóm Sửa xe & Y tế. Tiền được rút <strong>100% từ Quỹ Dự Phòng</strong>; Tiết kiệm chính (2.000.000đ) được khóa bảo vệ.
+            </div>
+            ${renderIncidents(true)}
+          </div>
+
+          ${ambHtml}
+
+          <div class="toggle-row">
+            <div>
+              <div style="font-weight:700">Chế độ Lá Chắn AI Tự Động</div>
+              <div class="tx-meta">Gạt tắt (Kill Switch) để về chế độ thủ công</div>
+            </div>
+            <input type="checkbox" style="width:20px; height:20px; cursor:pointer;" ${state.cAutoEnabled ? 'checked' : ''}
+              onchange="state.cAutoEnabled = this.checked; render();" />
+          </div>
+
+          <button class="btn btn-primary" onclick="state.cUndone=false; state.screen=3; render();">
+            Đồng ý giữ kết quả này →
+          </button>
+          <button class="btn btn-danger-outline" onclick="state.cUndone=true; state.cFlaggedNotIncident=true; state.screen=3; render();">
+            ↺ Hoàn tác ngay 1 chạm (Undo · 0đ phí)
+          </button>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // SCREEN 3: RESULT & USER DECISION (Visible Recovery + Reset Path)
+    // =========================================================================
+    function renderScreen3() {
+      if (state.option === "A") return renderScreen3A();
+      if (state.option === "B") return renderScreen3B();
+      return renderScreen3C();
+    }
+
+    function renderScreen3A() {
+      const applied = state.aDone && !state.aUndone ? state.aAmount : 0;
+      const spend = BASE_FIXTURE.spendingInitial + applied;
+      const emer = BASE_FIXTURE.emergencyInitial - (state.aSource === "emergency" ? applied : 0);
+      const save = BASE_FIXTURE.savingInitial - (state.aSource === "saving" ? applied : 0);
+
+      const banner = state.aUndone
+        ? `<div class="alert-warn">↺ <strong>Đã hoàn tác giao dịch (0đ phí).</strong> Số dư 3 ngăn đã trở về trạng thái ban đầu.</div>`
+        : (state.aSource === "saving"
+            ? `<div class="alert-danger">Bạn đã rút <strong>${vnd(applied)}</strong> từ Tiết kiệm chính. Mục tiêu tiết kiệm tháng bị lẹm còn ${vnd(save)}.</div>`
+            : `<div class="alert-success">✓ <strong>Hoàn tất!</strong> Bạn đã tự chuyển <strong>${vnd(applied)}</strong> từ Quỹ Dự Phòng sang Chi tiêu. Tiết kiệm chính (2.000.000đ) giữ nguyên vẹn.</div>`
+          );
+
+      return `
+        <div class="phone-body">
+          ${banner}
+          ${renderWallets(spend, emer, save, {
+            spendingOk: spend >= 2200000,
+            spendingWarn: spend < 2200000,
+            spendingSub: spend >= 2200000 ? "Đủ chi tới cuối tháng" : "Còn thiếu so với 2,2tr"
+          })}
+          <div class="card">
+            <div class="card-title">Quyền kiểm soát & Phục hồi</div>
+            <div class="btn-row">
+              <button class="btn btn-secondary" onclick="state.screen=2; render();">Chỉnh lại thao tác</button>
+              <button class="btn btn-danger-outline" onclick="state.aUndone=!state.aUndone; render();">
+                ${state.aUndone ? "Áp dụng lại" : "↺ Hoàn tác (0đ)"}
+              </button>
+            </div>
+          </div>
+          ${renderFooterNav()}
+        </div>
+      `;
+    }
+
+    function renderScreen3B() {
+      const applied = state.bStatus === "approved" ? state.bAmount : 0;
+      const spend = BASE_FIXTURE.spendingInitial + applied;
+      const emer = BASE_FIXTURE.emergencyInitial - applied;
+
+      let banner = "";
+      if (state.bStatus === "approved") {
+        banner = `<div class="alert-success">✓ <strong>Đã duyệt & thực thi (FaceID)!</strong> Đã bù <strong>${vnd(applied)}</strong> từ Quỹ Dự Phòng sang Chi tiêu. Tiết kiệm chính (2.000.000đ) được bảo toàn.</div>`;
+      } else if (state.bStatus === "rejected") {
+        banner = `<div class="alert-warn">✕ <strong>Bạn đã bỏ qua đề xuất của AI.</strong> Không có lệnh chuyển tiền nào được thực thi; số dư giữ nguyên.</div>`;
+      } else if (state.bStatus === "undone") {
+        banner = `<div class="alert-warn">↺ <strong>Đã hoàn tác giao dịch (0đ phí).</strong> Tiền đã trở về đúng Quỹ Dự Phòng và AI đã ghi nhận phản hồi của bạn.</div>`;
+      }
+
+      return `
+        <div class="phone-body">
+          ${banner}
+          ${renderWallets(spend, emer, BASE_FIXTURE.savingInitial, {
+            spendingOk: spend >= 2200000,
+            spendingWarn: spend < 2200000,
+            spendingSub: spend >= 2200000 ? "Đủ chi tới cuối tháng" : "Chưa bù đủ 2,2tr"
+          })}
+          <div class="card">
+            <div class="card-title">Quyền kiểm soát & Phục hồi</div>
+            <div class="btn-row">
+              <button class="btn btn-secondary" onclick="state.screen=2; render();">✎ Sửa mức bù</button>
+              <button class="btn btn-danger-outline" onclick="state.bStatus = (state.bStatus==='undone' ? 'approved' : 'undone'); render();">
+                ${state.bStatus === 'undone' ? "Duyệt lại" : "↺ Hoàn tác (Undo)"}
+              </button>
+            </div>
+          </div>
+          ${renderFooterNav()}
+        </div>
+      `;
+    }
+
+    function renderScreen3C() {
+      const applied = (!state.cUndone && state.cAutoEnabled) ? 1000000 : 0;
+      const spend = BASE_FIXTURE.spendingInitial + applied;
+      const emer = BASE_FIXTURE.emergencyInitial - applied;
+
+      let banner = "";
+      if (!state.cAutoEnabled) {
+        banner = `<div class="alert-warn">🛑 <strong>Đã tắt chế độ Tự động (Kill Switch).</strong> Ứng dụng đã chuyển mượt về chế độ thủ công (Graceful Fallback), dữ liệu số dư được giữ nguyên.</div>`;
+      } else if (state.cUndone) {
+        banner = `<div class="alert-warn">↺ <strong>Đã hoàn tác tức thì (0đ phí) & gắn cờ "Không phải chi đột xuất".</strong> AI sẽ không tự bù cho các giao dịch tương tự ở phiên sau.</div>`;
+      } else {
+        banner = `<div class="alert-success">✓ <strong>Đã giữ nguyên kết quả Lá Chắn AI.</strong> Chi tiêu đủ 2.200.000đ tới cuối tháng và Tiết kiệm chính (2.000.000đ) vẫn nguyên vẹn.</div>`;
+      }
+
+      const privacyHtml = state.cPrivacyCleared
+        ? `<div style="font-size:12px; color:var(--success); font-weight:600;">✓ Đã xóa lịch sử học của AI & rút quyền đọc phân loại giao dịch.</div>`
+        : `<button class="small-link" onclick="state.cPrivacyCleared=true; state.cAutoEnabled=false; render();">🔒 Rút quyền đọc dữ liệu & Xóa lịch sử học của AI</button>`;
+
+      return `
+        <div class="phone-body">
+          ${banner}
+          ${renderWallets(spend, emer, BASE_FIXTURE.savingInitial, {
+            spendingOk: spend >= 2200000,
+            spendingWarn: spend < 2200000,
+            spendingSub: spend >= 2200000 ? "Đủ chi tới cuối tháng" : "Đã hoàn tác về 1,2tr"
+          })}
+          <div class="card">
+            <div class="card-title">Kiểm soát, Khôi phục & Quyền riêng tư</div>
+            <div class="btn-row" style="margin-bottom:8px;">
+              <button class="btn btn-secondary" onclick="state.screen=2; render();">← Xem lại log AI</button>
+              <button class="btn btn-danger-outline" onclick="state.cUndone=!state.cUndone; render();">
+                ${state.cUndone ? "Khôi phục bù +1tr" : "↺ Hoàn tác (Undo)"}
+              </button>
+            </div>
+            <button class="btn btn-secondary" style="font-size:12.5px; padding:8px; margin-bottom:6px;" onclick="openEmergencyOverride()">
+              🔓 Lối thoát khẩn cấp (Mở khóa Tiết kiệm chính)
+            </button>
+            ${privacyHtml}
+          </div>
+          ${renderFooterNav()}
+        </div>
+      `;
+    }
+
+    function openEmergencyOverride() {
+      openModal(`
+        <h4>🔓 Lối thoát khẩn cấp (Emergency Override)</h4>
+        <p>Ngăn <strong>Tiết kiệm chính (2.000.000đ)</strong> luôn thuộc toàn quyền của bạn. Nếu gặp sự cố lớn cần tiền ngay, bạn có thể mở khóa bằng <strong>OTP + FaceID</strong> mà không bị AI chặn.</p>
+        <button class="btn btn-primary" onclick="closeModal()">Đã hiểu (Đóng)</button>
+      `);
+    }
+
+    function renderFooterNav() {
+      const nextLabel = { A: "Thử tiếp Option B →", B: "Thử tiếp Option C →", C: "Quay lại Option A →" }[state.option];
+      return `
+        <div class="btn-row" style="margin-top:4px;">
+          <button class="btn btn-secondary" onclick="resetCurrent()">↺ Về xuất phát điểm</button>
+          <button class="btn btn-primary" onclick="nextOption()">${nextLabel}</button>
+        </div>
+      `;
+    }
+
+    function render() {
+      const root = document.getElementById("phone-root");
+      let body = "";
+      if (state.screen === 1) body = renderScreen1();
+      else if (state.screen === 2) body = renderScreen2();
+      else body = renderScreen3();
+
+      root.innerHTML = renderHeader() + body;
+      if (state.showAnnotation) renderAnnotation();
+    }
+
+    // Initial render
+    render();
+  </script>
+</body>
+</html>
