@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -28,7 +29,10 @@
       --radius: 14px;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -119,7 +123,11 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .btn-util:hover { background: var(--surface-soft); }
+
+    .btn-util:hover {
+      background: var(--surface-soft);
+    }
+
     .btn-util.active {
       background: #fef3c7;
       border-color: #f59e0b;
@@ -187,6 +195,7 @@
       color: rgba(255, 255, 255, 0.85);
       font-weight: 600;
     }
+
     .step-pill.active {
       background: #ffffff;
       color: var(--primary);
@@ -223,7 +232,10 @@
       padding: 12px;
       font-size: 13px;
     }
-    .task-box strong { color: var(--primary); }
+
+    .task-box strong {
+      color: var(--primary);
+    }
 
     .expectation-note {
       font-size: 12px;
@@ -247,14 +259,17 @@
       padding: 9px 8px;
       text-align: center;
     }
+
     .wallet.highlight {
       border-color: var(--primary);
       background: var(--primary-soft);
     }
+
     .wallet.warning {
       border-color: var(--warn-border);
       background: var(--warn-bg);
     }
+
     .wallet.locked {
       border-color: #cbd5e1;
       background: #f1f5f9;
@@ -266,11 +281,13 @@
       font-weight: 600;
       margin-bottom: 4px;
     }
+
     .wallet-val {
       font-size: 14px;
       font-weight: 800;
       color: var(--text);
     }
+
     .wallet-sub {
       font-size: 10px;
       color: var(--muted);
@@ -293,12 +310,21 @@
       padding: 8px 10px;
       font-size: 13px;
     }
+
     .tx-item.evidence {
       border-color: var(--primary-border);
       background: var(--primary-soft);
     }
-    .tx-meta { font-size: 11px; color: var(--muted); }
-    .tx-amt { font-weight: 700; color: var(--danger); }
+
+    .tx-meta {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .tx-amt {
+      font-weight: 700;
+      color: var(--danger);
+    }
 
     .alert-warn {
       background: var(--warn-bg);
@@ -337,31 +363,46 @@
       cursor: pointer;
       transition: background 0.15s ease;
     }
+
     .btn-primary {
       background: var(--primary);
       color: #ffffff;
     }
-    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
 
     .btn-secondary {
       background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border);
     }
-    .btn-secondary:hover { background: var(--surface-soft); }
+
+    .btn-secondary:hover {
+      background: var(--surface-soft);
+    }
 
     .btn-danger-outline {
       background: var(--surface);
       color: var(--danger);
       border: 1px solid var(--danger-border);
     }
-    .btn-danger-outline:hover { background: var(--danger-soft); }
+
+    .btn-danger-outline:hover {
+      background: var(--danger-soft);
+    }
 
     .btn-row {
       display: flex;
       gap: 8px;
     }
-    .btn-row .btn { flex: 1; font-size: 13px; padding: 9px 10px; }
+
+    .btn-row .btn {
+      flex: 1;
+      font-size: 13px;
+      padding: 9px 10px;
+    }
 
     .chips {
       display: flex;
@@ -369,6 +410,7 @@
       flex-wrap: wrap;
       margin-top: 6px;
     }
+
     .chip {
       border: 1px solid var(--border);
       background: var(--surface);
@@ -378,6 +420,7 @@
       font-weight: 600;
       cursor: pointer;
     }
+
     .chip.selected {
       background: var(--primary-soft);
       border-color: var(--primary);
@@ -389,6 +432,7 @@
       flex-direction: column;
       gap: 6px;
     }
+
     .radio-card {
       display: flex;
       align-items: center;
@@ -400,14 +444,17 @@
       cursor: pointer;
       font-size: 13px;
     }
+
     .radio-card.selected {
       border-color: var(--primary);
       background: var(--primary-soft);
     }
 
-    input[type="number"], input[type="range"] {
+    input[type="number"],
+    input[type="range"] {
       width: 100%;
     }
+
     input[type="number"] {
       padding: 9px 10px;
       border: 1px solid var(--border);
@@ -474,15 +521,21 @@
       font-size: 13px;
       display: none;
     }
-    .annotation.visible { display: block; }
+
+    .annotation.visible {
+      display: block;
+    }
+
     .annotation h3 {
       margin: 0 0 10px;
       font-size: 14px;
       color: #92400e;
     }
+
     .annotation-block {
       margin-bottom: 10px;
     }
+
     .annotation-block strong {
       display: block;
       color: #78350f;
@@ -500,7 +553,11 @@
       padding: 16px;
       z-index: 50;
     }
-    .modal-backdrop.open { display: flex; }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
     .modal {
       background: var(--surface);
       border-radius: 16px;
@@ -509,10 +566,20 @@
       max-width: 100%;
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
     }
-    .modal h4 { margin: 0 0 8px; font-size: 16px; }
-    .modal p { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+
+    .modal h4 {
+      margin: 0 0 8px;
+      font-size: 16px;
+    }
+
+    .modal p {
+      margin: 0 0 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
   </style>
 </head>
+
 <body>
 
   <!-- Top Test Harness Bar -->
@@ -688,7 +755,7 @@
       return `
         <div class="wallets">
           <div class="wallet ${opts.spendingWarn ? 'warning' : (opts.spendingOk ? 'highlight' : '')}">
-            <div class="wallet-label">Chi tiêu</div>
+            <div class="wallet-label">Hạn mức chi tiêu</div>
             <div class="wallet-val">${vnd(spending)}</div>
             <div class="wallet-sub">${opts.spendingSub || "Mức an toàn: 2,2tr"}</div>
           </div>
@@ -915,10 +982,10 @@
           <div>
             <div class="card-title" style="margin-bottom:6px;">Xem trước số dư sau khi duyệt (Preview)</div>
             ${renderWallets(spendAfter, emerAfter, BASE_FIXTURE.savingInitial, {
-              spendingOk: spendAfter >= 2200000,
-              spendingWarn: spendAfter < 2200000,
-              spendingSub: spendAfter >= 2200000 ? "Đủ mức an toàn" : "Cần tiết giảm thêm"
-            })}
+        spendingOk: spendAfter >= 2200000,
+        spendingWarn: spendAfter < 2200000,
+        spendingSub: spendAfter >= 2200000 ? "Đủ mức an toàn" : "Cần tiết giảm thêm"
+      })}
           </div>
 
           <button class="btn btn-primary" onclick="confirmBiometricsB()">
@@ -1015,18 +1082,18 @@
       const banner = state.aUndone
         ? `<div class="alert-warn">↺ <strong>Đã hoàn tác giao dịch (0đ phí).</strong> Số dư 3 ngăn đã trở về trạng thái ban đầu.</div>`
         : (state.aSource === "saving"
-            ? `<div class="alert-danger">Bạn đã rút <strong>${vnd(applied)}</strong> từ Tiết kiệm chính. Mục tiêu tiết kiệm tháng bị lẹm còn ${vnd(save)}.</div>`
-            : `<div class="alert-success">✓ <strong>Hoàn tất!</strong> Bạn đã tự chuyển <strong>${vnd(applied)}</strong> từ Quỹ Dự Phòng sang Chi tiêu. Tiết kiệm chính (2.000.000đ) giữ nguyên vẹn.</div>`
-          );
+          ? `<div class="alert-danger">Bạn đã rút <strong>${vnd(applied)}</strong> từ Tiết kiệm chính. Mục tiêu tiết kiệm tháng bị lẹm còn ${vnd(save)}.</div>`
+          : `<div class="alert-success">✓ <strong>Hoàn tất!</strong> Bạn đã tự chuyển <strong>${vnd(applied)}</strong> từ Quỹ Dự Phòng sang Chi tiêu. Tiết kiệm chính (2.000.000đ) giữ nguyên vẹn.</div>`
+        );
 
       return `
         <div class="phone-body">
           ${banner}
           ${renderWallets(spend, emer, save, {
-            spendingOk: spend >= 2200000,
-            spendingWarn: spend < 2200000,
-            spendingSub: spend >= 2200000 ? "Đủ chi tới cuối tháng" : "Còn thiếu so với 2,2tr"
-          })}
+        spendingOk: spend >= 2200000,
+        spendingWarn: spend < 2200000,
+        spendingSub: spend >= 2200000 ? "Đủ chi tới cuối tháng" : "Còn thiếu so với 2,2tr"
+      })}
           <div class="card">
             <div class="card-title">Quyền kiểm soát & Phục hồi</div>
             <div class="btn-row">
@@ -1059,10 +1126,10 @@
         <div class="phone-body">
           ${banner}
           ${renderWallets(spend, emer, BASE_FIXTURE.savingInitial, {
-            spendingOk: spend >= 2200000,
-            spendingWarn: spend < 2200000,
-            spendingSub: spend >= 2200000 ? "Đủ chi tới cuối tháng" : "Chưa bù đủ 2,2tr"
-          })}
+        spendingOk: spend >= 2200000,
+        spendingWarn: spend < 2200000,
+        spendingSub: spend >= 2200000 ? "Đủ chi tới cuối tháng" : "Chưa bù đủ 2,2tr"
+      })}
           <div class="card">
             <div class="card-title">Quyền kiểm soát & Phục hồi</div>
             <div class="btn-row">
@@ -1099,10 +1166,10 @@
         <div class="phone-body">
           ${banner}
           ${renderWallets(spend, emer, BASE_FIXTURE.savingInitial, {
-            spendingOk: spend >= 2200000,
-            spendingWarn: spend < 2200000,
-            spendingSub: spend >= 2200000 ? "Đủ chi tới cuối tháng" : "Đã hoàn tác về 1,2tr"
-          })}
+        spendingOk: spend >= 2200000,
+        spendingWarn: spend < 2200000,
+        spendingSub: spend >= 2200000 ? "Đủ chi tới cuối tháng" : "Đã hoàn tác về 1,2tr"
+      })}
           <div class="card">
             <div class="card-title">Kiểm soát, Khôi phục & Quyền riêng tư</div>
             <div class="btn-row" style="margin-bottom:8px;">
@@ -1154,4 +1221,5 @@
     render();
   </script>
 </body>
+
 </html>
