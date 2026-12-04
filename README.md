@@ -1,6 +1,6 @@
 # README.md — Lab Day 19: Solution Exploration & Multi-Option Prototyping
 
-## 0. Thông tin chung
+## 1. Case của nhóm
 
 * **Nhóm thực hiện:** Nhóm HQT — xem chi tiết tại [`TEAM.md`](./TEAM.md)
 * **Case kế thừa từ Ngày 17:** Case 4 — App ngân hàng: Tự để dành
@@ -8,7 +8,7 @@
 
 ---
 
-## Chặng 1 — Kế thừa Bằng chứng & Chốt Hypothesis Problem
+## 2. Hypothesis Problem
 
 ### 1. Hypothesis Problem nhóm làm tiếp (Chọn Pain Hypothesis B)
 
@@ -33,7 +33,15 @@
 1. **Tỷ lệ & ngưỡng quỹ dự phòng đột xuất:** Mức phân bổ bao nhiêu % thu nhập (hoặc bao nhiêu tiền/tháng) là phù hợp để đủ trang trải các khoản phát sinh bất ngờ (ốm đau, sửa xe...) mà không phải động vào tiền tiết kiệm chính?
 2. **Ngưỡng chấp nhận trích/điều phối tiền tự động & rào cản bảo mật (Insight 3):** Người dùng có sẵn sàng để app ngân hàng tự động tách hoặc điều chuyển tiền (có/không cần xác thực OTP/Biometrics từng lần) khi họ vẫn lo ngại về bảo mật (*privacy*) và cần rút tiền thật nhanh lúc gặp sự cố khẩn cấp hay không?
 
-## Chặng 2 — Lựa chọn Ba Solution Options Đối Lập
+## 3. Three Solution Options
+
+| Phương án                                    | Cơ chế hoạt động                                                                                                                               | Trải nghiệm                                                        |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| **A — Hũ Dự Phòng Tự Chủ**          | Người dùng tự chọn nguồn, nhập số tiền và xác nhận chuyển.                                                                             | Mở [prototype](./prototype/index.html) và chọn **Option A**. |
+| **B — Trợ Lý Điều Phối Quỹ Đệm** | AI đề xuất mức bù dựa trên hai giao dịch mẫu. Người dùng xem trước số dư, chỉnh mức bù rồi xác thực mô phỏng hoặc bỏ qua. | Mở [prototype](./prototype/index.html) và chọn **Option B**. |
+| **C — Lá Chắn Tiết Kiệm Tự Động** | AI mô phỏng tự bù trong hạn mức quỹ dự phòng. Người dùng xem căn cứ, hoàn tác hoặc tắt tự động.                                | Mở [prototype](./prototype/index.html) và chọn **Option C**. |
+
+Ba phương án dùng chung một file HTML. [Link mở từng phương án](./prototype-link.md) · [Tài liệu thiết kế A/B/C](./three-option-design-sheet.md)
 
 ### 1. Mở lại Solution Parking Lot (Tái sử dụng kho ý tưởng Ngày 17)
 
@@ -96,11 +104,11 @@ Option A: Hũ Dự Phòng Tự Chủ   →   Option B: Trợ Lý Điều Phối 
 
 ---
 
-## Chặng 3 — Human–AI Design Pass
+### Human–AI Design Pass
 
 > **Phạm vi rà soát (Critical Interaction):** Chỉ tập trung vào **điểm tương tác then chốt** đưa vào thử nghiệm — khoảnh khắc **ngày 18** khi phát sinh khoản chi đột xuất **1.000.000đ** (650.000đ sửa xe + 350.000đ khám/mua thuốc) và người dùng cần xử lý bù tiền, cân đối dòng tiền còn lại để không làm lẹm **2.000.000đ Tiết kiệm chính**.
 
-### 1. Human–AI Decision Table (Ma trận quyết định thiết kế)
+#### Human–AI Decision Table (Ma trận quyết định thiết kế)
 
 | Trụ cột thiết kế Human–AI                                                                                             | Option A — Hũ Dự Phòng Tự Chủ *(User-Led · Tự trị thấp)*                                                                                                                                                                                                                                                                                                                                                             | Option B — Trợ Lý Điều Phối Quỹ Đệm *(Co-Creation · Tự trị trung bình)*                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | Option C — Lá Chắn Tiết Kiệm Tự Động *(Autonomous Agent · Tự trị cao)*                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | :------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -111,9 +119,11 @@ Option A: Hũ Dự Phòng Tự Chủ   →   Option B: Trợ Lý Điều Phối 
 
 ---
 
-### 2. Rà soát Dữ liệu và Phản hồi (Feedback & Data Check)
+#### Rà soát dữ liệu và phản hồi (Feedback & Data Check)
 
 *(Thiết kế riêng để giải quyết **Insight 3 Ngày 17** — nỗi lo lớn nhất của người dùng về Privacy & Bảo mật dữ liệu ngân hàng)*
+
+Các quy tắc dưới đây mô tả thiết kế dự kiến. Prototype sử dụng giao dịch mẫu và mô phỏng phản hồi trong phiên.
 
 * **Tác động của phản hồi (Feedback Loop — áp dụng cho Option B & C):**
   * Khi người dùng bấm **"Hoàn tác / Không phải chi đột xuất"** hoặc **"Từ chối đề xuất"**, hệ thống **cập nhật ngay lập tức** vào quy tắc cá nhân trong phiên hiện tại (không gợi ý/tự bù lại cho giao dịch đó nữa) và **lưu quy tắc loại trừ cho các phiên sau** (ví dụ: không coi giao dịch tại cửa hàng X là sự cố đột xuất).
@@ -124,27 +134,81 @@ Option A: Hũ Dự Phòng Tự Chủ   →   Option B: Trợ Lý Điều Phối 
 
 ---
 
-## Chặng 4 — Ba Micro-prototype Sẵn Sàng Kiểm Thử
+### Micro-prototype và hướng dẫn thử
 
-### 1. Truy cập Micro-prototype (HTML/CSS/JS — Chạy trực tiếp trên trình duyệt)
+#### Truy cập micro-prototype
 
 * **File chạy trực tiếp:** [`prototype/index.html`](./prototype/index.html) *(mở trực tiếp bằng Chrome/Edge, không cần cài đặt hay backend)*
-* **Kiến trúc 70/30 chuẩn hóa:** Cả 3 Option A, B, C dùng chung 1 khung app ngân hàng, cùng bảng màu, cùng bộ linh kiện UI, cùng bộ dữ liệu mẫu cố định (**8.000.000đ thu nhập**, **ngày 18/05**, phát sinh đột xuất **650.000đ sửa xe + 350.000đ y tế = 1.000.000đ**, mục tiêu bảo vệ **2.000.000đ Tiết kiệm chính**). Chỉ phân kỳ đúng **30%** ở Màn hình 2 & Màn hình 3 theo 3 mức tự trị Người – AI.
+* **Bản có ghi chú điều phối:** [`prototype/index1.html`](./prototype/index1.html)
+* **Bối cảnh dùng chung:** Cả ba phương án dùng cùng khung giao diện, bộ dữ liệu mẫu và nhiệm vụ ngày **18/05**. Thu nhập là **8.000.000đ/tháng**, khoản chi phát sinh gồm **650.000đ sửa xe** và **350.000đ tiền thuốc**, mục tiêu là giữ nguyên **2.000.000đ Tiết kiệm chính**. Ở bản chính, màn hình đầu của Option C đã hiển thị khoản bù tự động, nên số dư Chi tiêu và Quỹ Dự Phòng tại điểm mở khác A/B.
 * **Cấu trúc 3 màn hình liên hoàn cho mỗi Option:**
-  1. **Màn hình 1 (Common Context):** Bối cảnh ngày 18/05 + 3 ngăn tiền + 2 giao dịch đột xuất + thông báo kỳ vọng & giới hạn AI + điểm kích hoạt (Trigger) riêng của từng Option.
+  1. **Màn hình 1 (Common Context)** hiển thị bối cảnh ngày 18/05, ba ngăn tiền, hai giao dịch đột xuất và điểm kích hoạt của từng phương án.
   2. **Màn hình 2 (Critical Interaction):**
      * **Option A:** Tự chọn ngăn nguồn + tự nhập/chọn số tiền chuyển (có cảnh báo nhẹ nếu chọn rút Tiết kiệm chính).
-     * **Option B:** Xem minh chứng 2 giao dịch gốc + badge độ bất định viền vàng + kéo thanh trượt chỉnh mức bù (`Edit`) + `Preview` số dư + `Duyệt FaceID/OTP` / `Bỏ qua` / `Tự chuyển thủ công`.
-     * **Option C:** Xem log AI đã tự bù +1.000.000đ trong trần an toàn (`≤ 1tr/lần`) + thẻ cảnh báo giao dịch mập mờ 200k AI dừng lại hỏi + nút gạt `Kill Switch` + nút `Hoàn tác 1 chạm (Undo)`.
-  3. **Màn hình 3 (Result & User Decision):** Bảng số dư kết quả của 3 ngăn + điểm phục hồi trực quan (`Chỉnh sửa` / `Hoàn tác 0đ` / `Lối thoát khẩn cấp` / `Xóa lịch sử học AI`) + nút **↺ Về xuất phát điểm** và nút **Thử tiếp Option tiếp theo**.
+     * **Option B** hiển thị hai giao dịch đối chiếu, nhãn **Cần xác nhận**, thanh trượt điều chỉnh mức bù và số dư dự kiến. Tester có thể xác thực FaceID mô phỏng, bỏ qua hoặc chuyển sang luồng thủ công.
+     * **Option C** hiển thị khoản đã tự bù 1.000.000đ, hạn mức, giao dịch 200.000đ chưa được tự bù, công tắc tự động và nút hoàn tác.
+  3. **Màn hình 3 (Result & User Decision)** hiển thị số dư kết quả, các nút kiểm soát theo từng phương án, **Làm lại** và nút sang phương án tiếp theo. Hộp thoại **Mở khóa Tiết kiệm chính** mô tả bước OTP + FaceID.
 
-### 2. Ghi chú điều hướng kiểm thử (Prototype Annotation — Ẩn với Tester)
+#### Ghi chú điều phối
 
-*(Trong [`prototype/index.html`](./prototype/index.html), nhóm đã tích hợp sẵn nút **👁 Ghi chú điều phối (Ẩn với Tester)** ở thanh trên cùng — mặc định ẩn khi đưa máy cho người dùng thử)*
+Trong [`prototype/index1.html`](./prototype/index1.html), bảng **Ghi chú điều phối** mặc định ẩn và có thể mở từ thanh trên cùng. Bản này hiển thị nhãn **Độ tin cậy: Trung bình** ở Option B. Bản chính hiển thị bảng **Tình huống**.
 
-| Option | Kỳ vọng hành vi của Tester *(We expect the tester to)* | Điểm nóng cần quan sát *(Watch for)* | Những thứ CẤM giải thích mớm lời *(Do not explain)* |
-| :--- | :--- | :--- | :--- |
-| **Option A** *(User-Led)* | Tự đọc bối cảnh ngày 18/05, bấm mở Hũ Dự Phòng, chọn nguồn từ Quỹ Dự Phòng Đột Xuất (1.000.000đ), chọn số tiền bù sang Chi tiêu và kiểm tra số dư mới. | Tester có tự nhận ra nên rút từ Quỹ Dự Phòng thay vì Tiết kiệm chính không? Thấy thao tác thủ công rườm rà hay thấy an tâm? | CẤM giải thích trước rằng *"Quỹ Dự Phòng dùng cho sửa xe/ốm đau"* hay chỉ tay vào nút chọn nguồn tiền. |
-| **Option B** *(Co-Creation)* | Mở đề xuất AI, đọc phần minh chứng 2 giao dịch & badge độ tin cậy vàng, thử kéo thanh trượt chỉnh mức bù (hoặc giữ 1.000.000đ), rồi bấm Duyệt FaceID (hoặc Bỏ qua / Tự chuyển thủ công). | Tester có dừng lại đọc giải thích & cảnh báo độ tin cậy không? Có kéo thanh trượt chỉnh sửa không? Bước FaceID tạo cảm giác an toàn hay phiền? | CẤM giải thích ý nghĩa badge *"Độ tin cậy: Trung bình"*, không nhắc kéo thanh trượt, không giải thích nút *"Tự chuyển thủ công"*. |
-| **Option C** *(Autonomous)* | Đọc thông báo AI đã tự bù 1.000.000đ, mở xem dấu vết 2 giao dịch + giới hạn trần an toàn, xử lý thẻ giao dịch mập mờ 200k và quyết định Giữ nguyên / Hoàn tác 1 chạm / Tắt tự động. | Phản ứng đầu tiên khi thấy AI đã **TỰ** chuyển tiền: thấy tiện hay giật mình lo mất tiền? Có tìm ngay nút Hoàn tác (Undo) hay Kill Switch không? | CẤM trấn an tester rằng *"AI chỉ lấy trong Quỹ Dự Phòng không mất tiền đâu"* — để họ tự đọc cam kết giới hạn trần & nút Undo. |
+| Option                               | Kỳ vọng hành vi của Tester *(We expect the tester to)*                                                                                                                                                             | Điểm nóng cần quan sát *(Watch for)*                                                                                                                                   | Những thứ CẤM giải thích mớm lời *(Do not explain)*                                                                                                |
+| :----------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Option A** *(User-Led)*    | Tự đọc bối cảnh ngày 18/05, bấm mở Hũ Dự Phòng, chọn nguồn từ Quỹ Dự Phòng Đột Xuất (1.000.000đ), chọn số tiền bù sang Chi tiêu và kiểm tra số dư mới.                                    | Tester có tự nhận ra nên rút từ Quỹ Dự Phòng thay vì Tiết kiệm chính không? Thấy thao tác thủ công rườm rà hay thấy an tâm?                            | CẤM giải thích trước rằng *"Quỹ Dự Phòng dùng cho sửa xe/ốm đau"* hay chỉ tay vào nút chọn nguồn tiền.                                 |
+| **Option B** *(Co-Creation)* | Mở đề xuất AI, đọc phần minh chứng 2 giao dịch & badge độ tin cậy vàng, thử kéo thanh trượt chỉnh mức bù (hoặc giữ 1.000.000đ), rồi bấm Duyệt FaceID (hoặc Bỏ qua / Tự chuyển thủ công). | Tester có dừng lại đọc giải thích & cảnh báo độ tin cậy không? Có kéo thanh trượt chỉnh sửa không? Bước FaceID tạo cảm giác an toàn hay phiền?     | CẤM giải thích ý nghĩa badge *"Độ tin cậy: Trung bình"*, không nhắc kéo thanh trượt, không giải thích nút *"Tự chuyển thủ công"*. |
+| **Option C** *(Autonomous)*  | Đọc thông báo AI đã tự bù 1.000.000đ, mở xem dấu vết 2 giao dịch + giới hạn trần an toàn, xử lý thẻ giao dịch mập mờ 200k và quyết định Giữ nguyên / Hoàn tác 1 chạm / Tắt tự động.  | Phản ứng đầu tiên khi thấy AI đã **TỰ** chuyển tiền: thấy tiện hay giật mình lo mất tiền? Có tìm ngay nút Hoàn tác (Undo) hay Kill Switch không? | CẤM trấn an tester rằng *"AI chỉ lấy trong Quỹ Dự Phòng không mất tiền đâu"* — để họ tự đọc cam kết giới hạn trần & nút Undo.    |
 
+#### Kết quả rà soát prototype
+
+- **Option B:** Nút **Duyệt lại** sau khi hoàn tác áp dụng lại mức bù ngay. Điều này khác với quy tắc xác thực trước khi chuyển tiền trong thiết kế Chặng 3.
+- **Option C:** Tắt tự động hiện làm số dư quay về trước giao dịch. Khi quay lại màn chi tiết sau khi hoàn tác, thông báo vẫn hiển thị đã bù 1.000.000đ.
+
+
+---
+
+## 4. Đóng góp của từng thành viên
+
+**Trần Hữu Tài (`2A202603944`)** phụ trách phiên 1. Lịch sử repo ghi nhận tài khoản `taitran` bổ sung kịch bản điều phối, tài liệu kiểm thử và bản prototype có ghi chú điều phối. [Phiếu phiên 1](./prototype-feedback-2A202603944.md)
+
+**Nguyễn Ngọc Hiếu (`2A202603502`)** phân tích và tổng hợp các lỗi từ prototype. Phiếu phiên 2 ghi lại việc tester mở đề xuất sớm và đọc phần Quỹ Dự Phòng khi chưa hiểu số dư Chi tiêu. [Phiếu phiên 2](./prototype-feedback-2A202603502.md)
+
+**Đồng Văn Quyến (`2A202603769`)** phụ trách phiên 3. Lịch sử repo ghi nhận tài khoản `dvquyen2609` đưa lên phiên bản prototype A/B/C đầu tiên và chỉnh bản chính sau đó. [Phiếu phiên 3](./prototype-feedback-2A202603769.md)
+
+---
+
+## 5. Dữ liệu kiểm thử và bài học
+
+### Kịch bản thử nghiệm
+
+- **Xác thực bối cảnh:** Hỏi tester đã từng gặp khoản chi đột xuất làm lẹm tiền tiết kiệm chưa. Nếu chưa, dùng phiên thử để quan sát tương tác.
+- **Nhiệm vụ chung:** Với khoản chi 650.000đ sửa xe và 350.000đ tiền thuốc ngày 18/05, dùng từng phương án A/B/C để cân đối dòng tiền và giữ nguyên 2.000.000đ Tiết kiệm chính.
+- **Điều phối:** Tester tự thao tác. Người điều phối ghi lại hành động, chỗ ngập ngừng, cách kiểm tra minh chứng, cách lấy lại quyền kiểm soát và lý do đánh đổi. Dùng câu hỏi cứu hộ khi tester bế tắc.
+
+
+---
+
+### Tổng hợp ba phiên
+
+Chúng tôi đã rà soát ghi chép hiện có của ba phiên và tổng hợp các điểm vướng sau. [Tổng hợp ba phiên](./group-feedback-synthesis.md)
+
+| Phiên và người phụ trách     | Hành vi được ghi nhận                                                  | Điểm vướng                                                                                   | Lựa chọn và đánh đổi                                              |
+| ---------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| **1 — Trần Hữu Tài**     | Tester chú ý tới khoản 200.000đ.                                       | Chưa hiểu vì sao thông báo hiển thị khoản trừ này.                                     | **C**, sẵn lòng đặt niềm tin vào hệ thống AI.              |
+| **2 — Nguyễn Ngọc Hiếu** | Tester mở đề xuất ngay và đọc phần Quỹ Dự Phòng.                 | Chưa hiểu vì sao tài khoản Chi tiêu có khoản trừ 1.000.000đ mà số dư vẫn như cũ. | **C**, sẵn lòng đặt niềm tin vào hệ thống AI.              |
+| **3 — Đồng Văn Quyến**  | Tester xem số dư của ba tài khoản trước khi quyết định thao tác. | Chưa hiểu thanh trượt mức bù từ Quỹ Dự Phòng ở Option B.                              | **B**, muốn AI gợi ý và giữ quyền quyết định tài chính. |
+
+**Diễn giải:** Các ghi chép cho thấy tester gặp khó khi nối số tiền trên màn hình với tác động lên từng tài khoản. Hai lựa chọn C và một lựa chọn B phản ánh các mức sẵn lòng giao quyền khác nhau trong ba phiên.
+
+**Next Change.** Từ hai điểm vướng ở phiên 1 và 2, chúng tôi chọn thêm bảng **Trước và sau khi bù** ở Option C. Bảng ghi khoản bù 1.000.000đ, nguồn, đích và số dư trước/sau. Khoản 200.000đ hiển thị riêng với trạng thái **Chưa tự bù**.
+
+**Still Unproven:** Kết quả hiện có chưa cho biết mức Quỹ Dự Phòng phù hợp ngoài tình huống mẫu, mức người dùng chấp nhận tự động chuyển trong thực tế hay mức xác thực họ chấp nhận khi đang cần tiền gấp.
+
+
+---
+
+## 6. AI Support Log
+
+**Đồng Văn Quyến dùng Codex** để đối chiếu yêu cầu nộp, rà soát luồng A/B/C và biên tập hồ sơ. Chúng tôi đã chỉnh mô tả ghi chú điều phối về đúng bản `index1.html`.
+
+**Trần Hữu Tài dùng NotebookLM** để tổng hợp thông tin về prototype và sản phẩm từ các file ghi âm. [Nhật ký AI](./ai-support-log.md)

@@ -1402,7 +1402,12 @@
       if (state.showScenario) renderScenario();
     }
 
-    render();
+    const initialOption = window.location.hash.slice(1);
+    if (["A", "B", "C"].includes(initialOption)) {
+      switchOption(initialOption);
+    } else {
+      render();
+    }
   </script>
 </body>
 
